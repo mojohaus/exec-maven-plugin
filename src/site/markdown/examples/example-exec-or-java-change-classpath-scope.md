@@ -1,7 +1,3 @@
-title: Changing the classpath scope
-author: Jerome Lacoste
-date: 2008-10-10
-
 <!--
 Copyright 2008 The Codehaus
 

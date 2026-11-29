@@ -1,7 +1,3 @@
-title: Using plugin dependencies with the exec:java goal
-author: Jerome Lacoste
-date: 2008-10-10
-
 <!--
 Copyright 2008 The Codehaus
 

@@ -1,7 +1,3 @@
-title: Introduction
-author: Jerome Lacoste
-date: 2008-10-10
-
 <!--
 Copyright 2006 The Codehaus
 

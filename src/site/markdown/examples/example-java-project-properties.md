@@ -1,7 +1,3 @@
-title: Forward maven properties to exec:java goal
-author: Romain Manni-Bucau
-date: 2022-11-14
-
 <!--
 Copyright 2022 The Codehaus
 
