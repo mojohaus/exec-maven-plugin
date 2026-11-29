@@ -1,7 +1,3 @@
-title: Execute a Runnable instead of a main
-author: Romain Manni-Bucau
-date: 2024-01-27
-
 <!--
 Copyright 2024 The Codehaus
 

@@ -1,7 +1,3 @@
-title: Using executable binary dependencies with the exec:exec goal
-author: Markus KARG
-date: 2016-05-23
-
 <!--
 Copyright 2016 The Codehaus
 
