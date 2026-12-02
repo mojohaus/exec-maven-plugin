@@ -136,7 +136,7 @@
     <minimalMavenBuildVersion>3.9.0</minimalMavenBuildVersion>
     <slf4j.version>1.7.36</slf4j.version>
     <asm.version>9.11.1</asm.version>
-    <sisuVersion>1.1.1</sisuVersion>
+    <sisuVersion>1.1.2</sisuVersion>
     <invoker.parallelThreads>1C</invoker.parallelThreads>
     <project.build.outputTimestamp>2026-11-29T20:55:00Z</project.build.outputTimestamp>
     <maven-toolchains-plugin.version>3.3.0</maven-toolchains-plugin.version>
