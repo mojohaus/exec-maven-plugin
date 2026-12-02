@@ -179,12 +179,14 @@
       <artifactId>maven-resolver-api</artifactId>
       <!-- bound version with used Maven -->
       <version>1.9.27</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.apache.maven.resolver</groupId>
       <artifactId>maven-resolver-util</artifactId>
       <!-- bound version with used Maven -->
       <version>1.9.24</version>
+      <scope>provided</scope>
     </dependency>
 
     <dependency>
