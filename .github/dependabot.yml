@@ -35,6 +35,9 @@ updates:
       # Mockito 5 requires Java 11; the build still runs on JDK 8
       - dependency-name: "org.mockito:*"
         versions: [">= 5.0.0"]
+      # Groovy 5 requires Java 11; the tests still run on JDK 8
+      - dependency-name: "org.apache.groovy:*"
+        versions: [">= 5.0.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
