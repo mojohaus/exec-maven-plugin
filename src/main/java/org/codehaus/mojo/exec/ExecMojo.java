@@ -30,7 +30,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintWriter;
-import java.net.URL;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -735,7 +735,7 @@ public class ExecMojo extends AbstractExecMojo {
     private String computeClasspathString(AbstractPath specifiedClasspath, boolean includeResources)
             throws MojoExecutionException {
         List<String> resultList = computePath(specifiedClasspath, includeResources);
-        StringBuffer theClasspath = new StringBuffer();
+        StringBuilder theClasspath = new StringBuilder();
 
         for (String str : resultList) {
             addToClasspath(theClasspath, str);
@@ -790,7 +790,7 @@ public class ExecMojo extends AbstractExecMojo {
         return resultList;
     }
 
-    private static void addToClasspath(StringBuffer theClasspath, String toAdd) {
+    private static void addToClasspath(StringBuilder theClasspath, String toAdd) {
         if (theClasspath.length() > 0) {
             theClasspath.append(File.pathSeparator);
         }
@@ -1099,7 +1099,7 @@ public class ExecMojo extends AbstractExecMojo {
     private File createJar(List<String> classPath, String mainClass) throws IOException {
         File file = Files.createTempFile("maven-exec", ".jar").toFile();
         file.deleteOnExit();
-        try (FileOutputStream fos = new FileOutputStream(file);
+        try (OutputStream fos = Files.newOutputStream(file.toPath());
                 JarOutputStream jos = new JarOutputStream(fos)) {
             jos.setLevel(JarOutputStream.STORED);
             JarEntry je = new JarEntry("META-INF/MANIFEST.MF");
@@ -1112,7 +1112,8 @@ public class ExecMojo extends AbstractExecMojo {
             StringBuilder cp = new StringBuilder();
             for (String el : classPath) {
                 // NOTE: if File points to a directory, this entry MUST end in '/'.
-                cp.append(new URL(new File(el).toURI().toASCIIString()).toExternalForm() + " ");
+                cp.append(
+                        URI.create(new File(el).toURI().toASCIIString()).toURL().toExternalForm() + " ");
             }
 
             man.getMainAttributes().putValue("Manifest-Version", "1.0");

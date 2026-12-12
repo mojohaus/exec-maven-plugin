@@ -20,7 +20,7 @@ import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.URL;
+import java.net.URI;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
@@ -117,8 +117,8 @@ class ExecJavaAsyncTest {
 
             mojo.execute();
 
-            HttpURLConnection connection =
-                    (HttpURLConnection) new URL("http://localhost:" + port + "/test").openConnection();
+            HttpURLConnection connection = (HttpURLConnection)
+                    URI.create("http://localhost:" + port + "/test").toURL().openConnection();
             assertEquals(200, connection.getResponseCode());
             AsyncJavaProgram program = onlyProgram();
             assertTrue(program.isAlive());
