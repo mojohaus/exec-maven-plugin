@@ -44,7 +44,7 @@ what the code and the POMs do not make obvious.
 - The build fails unless the `JAVA_HOME` environment variable is set. Run a subset:
 
   ```shell
-  JAVA_HOME=/path/to/jdk mvn -B -P run-its verify -Dinvoker.test=setup-parent,mexec-92
+  JAVA_HOME=/path/to/jdk mvn -B -P run-its verify -Dinvoker.test=setup-parent,mexec-86
   ```
 
   `-Dinvoker.test` filters the `setup-parent` project too, so list it with the tests that use it.
@@ -55,8 +55,9 @@ what the code and the POMs do not make obvious.
 - The forked builds get `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC` through `mavenOpts`, not through
   `JAVA_TOOL_OPTIONS`, which the JVMs that the tests start would report on stderr.
 
-- An IT that needs a free port writes `.mvn/maven.config` with it from `setup.groovy` (see `java-async`), and one
-  that must prove Maven exits sets `invoker.timeoutInSeconds`, so that a hang fails the test.
+- An IT that needs a free port writes `.mvn/maven.config` with it from `setup.groovy` (see
+  `java-async-parallel`), and one that must prove Maven exits sets `invoker.timeoutInSeconds`, so
+  that a hang fails the test.
 
 - Write `verify.groovy` as `assert` statements. Invoker fails a script whose last expression is
   anything other than `true` or `null`, so a trailing `list.each { }` fails the test; use a `for`
