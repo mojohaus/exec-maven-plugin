@@ -132,6 +132,8 @@
   </scm>
 
   <properties>
+    <!-- Groovy 5 needs Java 11; the groovy5 profile switches to it there -->
+    <groovy.version>4.0.33</groovy.version>
     <mavenVersion>3.9.16</mavenVersion>
     <minimalMavenBuildVersion>3.9.0</minimalMavenBuildVersion>
     <slf4j.version>1.7.36</slf4j.version>
@@ -268,7 +270,7 @@
     <dependency>
       <groupId>org.apache.groovy</groupId>
       <artifactId>groovy-jsr223</artifactId>
-      <version>4.0.33</version>
+      <version>${groovy.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -384,6 +386,16 @@
   </build>
 
   <profiles>
+    <profile>
+      <!-- Groovy 4.0.x cannot read JDK 28 class files (GROOVY-12438); Groovy 5 needs Java 11 -->
+      <id>groovy5</id>
+      <activation>
+        <jdk>[11,)</jdk>
+      </activation>
+      <properties>
+        <groovy.version>5.1.4</groovy.version>
+      </properties>
+    </profile>
     <profile>
       <!-- Multi-Release JAR: Compile Java 9+ specific code when JDK 9+ is available -->
       <id>java9-mrjar</id>
