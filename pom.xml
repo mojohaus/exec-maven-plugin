@@ -133,7 +133,7 @@
 
   <properties>
     <!-- Groovy 5 needs Java 11; the groovy5 profile switches to it there -->
-    <groovy.version>4.0.33</groovy.version>
+    <groovy.version>4.0.34</groovy.version>
     <mavenVersion>3.9.16</mavenVersion>
     <minimalMavenBuildVersion>3.9.0</minimalMavenBuildVersion>
     <slf4j.version>1.7.36</slf4j.version>
