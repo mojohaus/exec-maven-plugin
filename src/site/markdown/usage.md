@@ -223,9 +223,9 @@ The program has three steps in the build:
   a script when `asyncStartCheckScriptLanguage` names a JSR-223 language such as `groovy`. The JDK has no script engine
   since Java 15, so add one as a dependency of the plugin and there is no default language. Without a check the goal
   returns at once. The goal waits at most `asyncStartTimeout` milliseconds, polling every
-  `asyncStartCheckPollInterval`, and fails, after stopping the program, when the time is up, when the program throws,
-  or when it ends before it is ready. The address checks use the proxy settings of the JVM, not those of
-  `settings.xml`.
+  `asyncStartCheckPollInterval`, and fails, after stopping the program, when the time is up (also when a check succeeds
+  only after that), when the program throws, or when it ends before it is ready. The address checks use the proxy
+  settings of the JVM, not those of `settings.xml`.
 * **Run.** Later executions in the same build use the program. System properties set with `systemProperties` stay set
   until the program stops, and they are those of the whole Maven JVM.
 * **Stop.** `exec:java-stop` interrupts every thread of the program, waits for them at most

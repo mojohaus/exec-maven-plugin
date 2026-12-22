@@ -384,6 +384,25 @@ class ExecJavaAsyncTest {
 
     @Test
     @InjectMojo(goal = "java")
+    void startCheckThatSucceedsAfterTheTimeoutFailsAndStopsTheProgram(ExecJavaMojo mojo) throws Exception {
+        assertTimeoutPreemptively(LIMIT, () -> {
+            int port = freePort();
+            // the program is ready, but the only check answers after the time is up
+            asyncProgram(
+                    mojo, "org.codehaus.mojo.exec.TestServerMain", "Thread.sleep(500)\ntrue", String.valueOf(port));
+            setVariableValueToObject(mojo, "asyncStartCheckScriptLanguage", "groovy");
+            setVariableValueToObject(mojo, "asyncStartTimeout", 100L);
+
+            MojoExecutionException e = assertThrows(MojoExecutionException.class, mojo::execute);
+
+            assertTrue(e.getMessage().contains("not ready after 100 ms"), e.getMessage());
+            assertTrue(TestServerMain.stopped.await(10, TimeUnit.SECONDS), "the program was stopped");
+            assertTrue(AsyncJavaProgram.findAll(pluginContext).isEmpty());
+        });
+    }
+
+    @Test
+    @InjectMojo(goal = "java")
     void scriptWithoutALanguageEngineFails(ExecJavaMojo mojo) throws Exception {
         asyncProgram(mojo, "org.codehaus.mojo.exec.AsyncTestMain", "true", "finish");
         setVariableValueToObject(mojo, "asyncStartCheckScriptLanguage", "no-such-language");

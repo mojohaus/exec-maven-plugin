@@ -236,7 +236,7 @@ public abstract class AbstractExecJavaBase extends AbstractExecMojo {
 
     /**
      * The longest time in milliseconds to wait for the {@link #asyncStartCheck} to succeed. It must be positive: the
-     * wait is always bounded.
+     * wait is always bounded. A check that succeeds only after this time fails the goal as well.
      *
      * @since 3.8.0
      */
@@ -507,7 +507,8 @@ public abstract class AbstractExecJavaBase extends AbstractExecMojo {
                     throw new MojoExecutionException(
                             "The Java class failed before it was ready. " + failure.getMessage(), failure);
                 }
-                if (startCheck.isReady()) {
+                // a check that succeeds only after the deadline is too late: the timeout below fails the goal
+                if (startCheck.isReady() && deadline - System.nanoTime() > 0) {
                     getLog().info("The Java class is ready. Stop it with exec:java-stop.");
                     return;
                 }
