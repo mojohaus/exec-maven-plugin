@@ -1,8 +1,5 @@
 # Agent guide for exec-maven-plugin
 
-This file is for automated agents and human contributors working on this repository. It records
-what the code and the POMs do not make obvious.
-
 ## Layout
 
 - One module with the goals `exec` (`ExecMojo`, runs a program in a forked process), `java`
@@ -18,10 +15,7 @@ what the code and the POMs do not make obvious.
 
 - Main code in `src/main/java` must use the Java 8 API: mojo-parent sets `maven.compiler.release`
   to 8.
-- Spotless runs on JDK 17 and later only. It applies the formatting in `process-sources` on a local
-  build and checks it when the `CI` environment variable is set. It formats Java with
-  palantir-java-format and also reformats Markdown, so run `mvn spotless:apply` after editing the
-  README or this file.
+- On JDK 17+, `process-sources` formats Java (palantir-java-format) and Markdown locally and checks them when `CI` is set. Run `mvn spotless:apply` after Markdown edits.
 - The plugin compiles against the latest Maven 3.9.x (`mavenVersion`) and declares a literal
   `<prerequisites><maven>3.9.0</maven>`; keep the two apart, so raising `mavenVersion` does not
   raise the prerequisite. Building the plugin itself needs Maven 3.9 (`minimalMavenBuildVersion`).
@@ -29,6 +23,9 @@ what the code and the POMs do not make obvious.
   Branches in this repository build under the push event.
 
 ## Unit tests
+
+For execution fixes, identify the goal. Reproduce in the affected process because a forked program
+and an in-process Java class use different JVM state.
 
 - JUnit 5 and Mockito. `ExecMojoTest` and `ExecJavaMojoTest` use `@MojoTest` and `@InjectMojo` from
   `maven-plugin-testing-harness`; tests that need a project take its POM from `src/test/projects`
@@ -49,8 +46,7 @@ what the code and the POMs do not make obvious.
 
   `-Dinvoker.test` filters the `setup-parent` project too, so list it with the tests that use it.
 
-- They run in parallel, one per CPU core (`invoker.parallelThreads` 1C), so a test must not depend
-  on another test's output.
+- Keep fixtures independent. Invoker runs one test per core (`invoker.parallelThreads` 1C).
 
 - The forked builds get `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC` through `mavenOpts`, not through
   `JAVA_TOOL_OPTIONS`, which the JVMs that the tests start would report on stderr.
@@ -76,8 +72,7 @@ what the code and the POMs do not make obvious.
 
 ## Documentation updates
 
-A change that users or contributors can notice ships with the documentation it affects, in the
-same pull request. A refactor with no visible effect needs none.
+Update affected docs in the same PR for user or contributor changes. Internal refactors need no docs.
 
 - A new goal, parameter or default: the mojo Javadoc, which becomes the goal page, and the goal
   list in `src/site/markdown/index.md`.
@@ -88,14 +83,12 @@ same pull request. A refactor with no visible effect needs none.
   the `maven-toolchains-plugin.version` property of the POM.
 - A page added, removed or renamed: the menu in `src/site/site.xml`, and the example list in
   `src/site/markdown/index.md`. Never rename a published page; its URL is linked from elsewhere.
-- The Maven or Java requirement, or how to build and release: `README.md`.
-- A new convention, build gate or test fixture: this file.
+- Keep requirements, build and release steps in `README.md`.
+- Record new conventions, gates and fixtures here.
 
 Check the result with `mvn site` and open `target/site/index.html`.
 
 ## Pull requests
 
-- Pull requests are squash- or rebase-merged; merge commits are disabled. Release Drafter builds
-  the release notes from the titles and labels, so the title should describe the change for a
-  user.
+- Squash or rebase only. Release Drafter uses PR titles and labels, so describe the change for users.
 
