@@ -29,23 +29,28 @@
                   <configuration>
                      <includePluginDependencies>true</includePluginDependencies>
                      <executableDependency>
-                        <groupId>junit</groupId>
-                        <artifactId>junit</artifactId>
+                        <groupId>com.sun.xml.bind</groupId>
+                        <artifactId>jaxb-xjc</artifactId>
                      </executableDependency>
                      <executable>java</executable>
                      <arguments>
                         <argument>-classpath</argument>
                         <classpath />
-                        <argument>org.junit.runner.JUnitCore</argument>
+                        <argument>com.sun.tools.xjc.XJCFacade</argument>
+                        <argument>-version</argument>
                      </arguments>
+                     <successCodes>
+                        <code>255</code>   <!-- nix -->
+                        <code>-1</code>    <!-- Windows -->
+                     </successCodes>
                   </configuration>
                </execution>
             </executions>
             <dependencies>
                <dependency>
-                  <groupId>junit</groupId>
-                  <artifactId>junit</artifactId>
-                  <version>4.13.2</version>
+                  <groupId>com.sun.xml.bind</groupId>
+                  <artifactId>jaxb-xjc</artifactId>
+                  <version>3.0.2</version>
                </dependency>
             </dependencies>
          </plugin>
