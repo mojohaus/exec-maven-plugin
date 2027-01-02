@@ -332,6 +332,75 @@ class ExecJavaAsyncTest {
 
     @Test
     @InjectMojo(goal = "java")
+    void threadMissingFromTheFirstListingIsStopped(ExecJavaMojo mojo) throws Exception {
+        // what a listing shows when the only thread it knows of starts another one and ends
+        ThreadGroup group = new ThreadGroup("first listing is empty") {
+            private boolean listed;
+
+            @Override
+            public int activeCount() {
+                if (!listed) {
+                    listed = true;
+                    return 0;
+                }
+                return super.activeCount();
+            }
+        };
+        Thread thread = new Thread(group, () -> {
+            try {
+                new java.util.concurrent.CountDownLatch(1).await();
+            } catch (InterruptedException e) {
+                // stopped
+            }
+        });
+        thread.setDaemon(true);
+        thread.start();
+
+        mojo.interruptAndJoin(group, 5000L);
+
+        assertFalse(thread.isAlive(), "the thread was interrupted");
+    }
+
+    @Test
+    @InjectMojo(goal = "java")
+    void threadMissingBesideADaemonThreadIsListed(ExecJavaMojo mojo) throws Exception {
+        java.util.concurrent.CountDownLatch end = new java.util.concurrent.CountDownLatch(1);
+        Runnable program = () -> {
+            try {
+                end.await();
+            } catch (InterruptedException e) {
+                // stopped
+            }
+        };
+        Thread[] daemon = new Thread[1];
+        ThreadGroup group = new ThreadGroup("first listing has only the daemon thread") {
+            private boolean listed;
+
+            @Override
+            public int enumerate(Thread[] list) {
+                if (!listed) {
+                    listed = true;
+                    list[0] = daemon[0];
+                    return 1;
+                }
+                return super.enumerate(list);
+            }
+        };
+        daemon[0] = new Thread(group, program);
+        daemon[0].setDaemon(true);
+        daemon[0].start();
+        Thread worker = new Thread(group, program);
+        worker.setDaemon(false);
+        worker.start();
+        try {
+            assertTrue(mojo.getActiveThreads(group).contains(worker), "exec:java would not wait for the worker");
+        } finally {
+            end.countDown();
+        }
+    }
+
+    @Test
+    @InjectMojo(goal = "java")
     void restoresTheSystemProperties(ExecJavaMojo mojo) throws Exception {
         assertTimeoutPreemptively(LIMIT, () -> {
             int port = freePort();

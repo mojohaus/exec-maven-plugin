@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -1125,13 +1126,21 @@ public abstract class AbstractExecJavaBase extends AbstractExecMojo {
     }
 
     protected Collection<Thread> getActiveThreads(ThreadGroup threadGroup) {
+        // Recent JDKs list a group from a snapshot of all threads. A thread that starts another one and ends before the
+        // snapshot is read hides the new one, which the second listing has. The result may hold threads that ended.
+        Collection<Thread> threads = new LinkedHashSet<>(listThreads(threadGroup));
+        threads.addAll(listThreads(threadGroup));
+        return threads; // note: result should be modifiable
+    }
+
+    private static Collection<Thread> listThreads(ThreadGroup threadGroup) {
         Thread[] threads = new Thread[threadGroup.activeCount()];
         int numThreads = threadGroup.enumerate(threads);
         Collection<Thread> result = new ArrayList<>(numThreads);
         for (int i = 0; i < threads.length && threads[i] != null; i++) {
             result.add(threads[i]);
         }
-        return result; // note: result should be modifiable
+        return result;
     }
 
     /**
