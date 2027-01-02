@@ -61,13 +61,18 @@ class ExecJavaAsyncTest {
 
     private static final java.util.Set<Integer> HANDED_OUT = new java.util.HashSet<>();
 
-    /** A free port that no other call of this JVM got, as the OS may hand out the same closed port twice. */
+    /**
+     * A free port that no other call of this JVM got, as the OS may hand out the same closed port twice. The OS may
+     * also hand out a port on which another process listens on the loopback address only, so that is checked too.
+     */
     private static synchronized int freePort() throws IOException {
         while (true) {
+            int port;
             try (ServerSocket socket = new ServerSocket(0)) {
-                if (HANDED_OUT.add(socket.getLocalPort())) {
-                    return socket.getLocalPort();
-                }
+                port = socket.getLocalPort();
+            }
+            if (HANDED_OUT.add(port) && !isListening(port)) {
+                return port;
             }
         }
     }

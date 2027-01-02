@@ -16,6 +16,7 @@
 package org.codehaus.mojo.exec;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 
@@ -29,8 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AsyncStartCheckTest {
 
+    /** Listens on the address the checks connect to, so that the port is not one another process uses there. */
+    private static ServerSocket listen() throws IOException {
+        return new ServerSocket(0, 0, InetAddress.getByName("localhost"));
+    }
+
     private static int freePort() throws IOException {
-        try (ServerSocket socket = new ServerSocket(0)) {
+        try (ServerSocket socket = listen()) {
             return socket.getLocalPort();
         }
     }
@@ -38,7 +44,7 @@ class AsyncStartCheckTest {
     @Test
     void tcpIsReadyOnlyWhileThePortIsOpen() throws Exception {
         AsyncStartCheck check;
-        try (ServerSocket socket = new ServerSocket(0)) {
+        try (ServerSocket socket = listen()) {
             check = AsyncStartCheck.create("tcp://localhost:" + socket.getLocalPort(), null);
             assertTrue(check.isReady());
         }
